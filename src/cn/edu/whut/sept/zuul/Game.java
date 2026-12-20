@@ -1,5 +1,8 @@
 package cn.edu.whut.sept.zuul;
 
+import java.io.InputStream;
+import java.io.PrintStream;
+
 /**
  * 控制一局校园探险，记录玩家的位置并处理输入的命令。
  * 从校门外出发，输入 {@code help} 可查看命令，输入 {@code quit} 结束游戏。
@@ -7,37 +10,36 @@ package cn.edu.whut.sept.zuul;
  * @author Michael Kölling and David J. Barnes
  */
 public class Game {
-    /** 读取玩家输入并检查命令词。 */
+    /** 命令校验、帮助和执行共用的登记表。 */
+    private final CommandWords commands;
+
+    /** 读取并解析玩家输入。 */
     private final Parser parser;
+
+    /** 本局游戏的输出位置。 */
+    private final PrintStream output;
 
     /** 玩家所在的房间。 */
     private Room currentRoom;
 
-    /** 创建校园地图，并准备从控制台读取玩家的第一条命令。 */
+    /** 在标准控制台开始一局校园探险。 */
     public Game() {
-        createRooms();
-        parser = new Parser();
+        this(Campus.create(), new CommandWords(), System.in, System.out);
     }
 
-    /** 连接校园中的五个地点，并把起点设在校门外。 */
-    private void createRooms() {
-        Room outside = new Room("outside the main entrance of the university");
-        Room theater = new Room("in a lecture theater");
-        Room pub = new Room("in the campus pub");
-        Room lab = new Room("in a computing lab");
-        Room office = new Room("in the computing admin office");
-
-        // 出口是单向的，去程和回程需要分别设置。
-        outside.setExit("east", theater);
-        outside.setExit("south", lab);
-        outside.setExit("west", pub);
-        theater.setExit("west", outside);
-        pub.setExit("east", outside);
-        lab.setExit("north", outside);
-        lab.setExit("east", office);
-        office.setExit("west", lab);
-
-        currentRoom = outside;
+    /**
+     * 指定游戏起点和交互方式，便于用小地图验证移动规则。
+     *
+     * @param start 玩家出发的房间
+     * @param commands 本局可用的命令
+     * @param input 玩家输入
+     * @param output 游戏提示和执行结果的输出位置
+     */
+    Game(Room start, CommandWords commands, InputStream input, PrintStream output) {
+        currentRoom = start;
+        this.commands = commands;
+        this.output = output;
+        parser = new Parser(commands, input, output);
     }
 
     /** 显示起点，逐条处理玩家输入，直到收到有效的退出命令。 */
@@ -48,68 +50,70 @@ public class Game {
             Command command = parser.getCommand();
             finished = processCommand(command);
         }
-        System.out.println("Thank you for playing.  Good bye.");
+        output.println("Thank you for playing.  Good bye.");
     }
 
     /** 显示游戏介绍、求助方式和起点的出口。 */
     private void printWelcome() {
-        System.out.println();
-        System.out.println("Welcome to the World of Zuul!");
-        System.out.println("World of Zuul is a new, incredibly boring adventure game.");
-        System.out.println("Type 'help' if you need help.");
-        System.out.println();
-        System.out.println(currentRoom.getLongDescription());
+        output.println();
+        output.println("Welcome to the World of Zuul!");
+        output.println("World of Zuul is a new, incredibly boring adventure game.");
+        output.println("Type 'help' if you need help.");
+        output.println();
+        output.println(currentRoom.getLongDescription());
     }
 
     /**
-     * 分派一条命令，未知命令只提示错误。
+     * 查找命令的处理方法。找不到时只提示错误，继续等待输入。
      *
      * @param command 本轮解析出的命令
      * @return 玩家要求退出时为 {@code true}
      */
     private boolean processCommand(Command command) {
-        if (command.isUnknown()) {
-            System.out.println("I don't know what you mean...");
+        CommandWords.Handler handler = commands.find(command.getCommandWord());
+        if (handler == null) {
+            output.println("I don't know what you mean...");
             return false;
         }
-
-        String commandWord = command.getCommandWord();
-        if (commandWord.equals("help")) {
-            printHelp();
-        } else if (commandWord.equals("go")) {
-            goRoom(command);
-        } else if (commandWord.equals("quit")) {
-            return quit(command);
-        }
-        return false;
-    }
-
-    /** 显示游戏背景和所有可用命令。 */
-    private void printHelp() {
-        System.out.println("You are lost. You are alone. You wander");
-        System.out.println("around at the university.");
-        System.out.println();
-        System.out.println("Your command words are:");
-        parser.showCommands();
+        return handler.execute(this, command);
     }
 
     /**
-     * 尝试沿给定方向移动。缺少方向或没有出口时，玩家停留在原地。
+     * 执行 {@code help}，显示当前登记的命令。
+     *
+     * @param command 帮助命令，忽略附带的参数
+     * @return 始终为 {@code false}，继续游戏
+     */
+    boolean printHelp(Command command) {
+        output.println("You are lost. You are alone. You wander");
+        output.println("around at the university.");
+        output.println();
+        output.println("Your command words are:");
+        parser.showCommands();
+        return false;
+    }
+
+    /**
+     * 执行 {@code go}，尝试沿给定方向移动。
      *
      * @param command 包含移动方向的命令
+     * @return 始终为 {@code false}，继续游戏
      */
-    private void goRoom(Command command) {
+    boolean goRoom(Command command) {
         if (!command.hasSecondWord()) {
-            System.out.println("Go where?");
-            return;
+            output.println("Go where?");
+            return false;
         }
+
+        // 只有找到出口才更新位置，走错方向不会影响下一次移动。
         Room nextRoom = currentRoom.getExit(command.getSecondWord());
         if (nextRoom == null) {
-            System.out.println("There is no door!");
+            output.println("There is no door!");
         } else {
             currentRoom = nextRoom;
-            System.out.println(currentRoom.getLongDescription());
+            output.println(currentRoom.getLongDescription());
         }
+        return false;
     }
 
     /**
@@ -118,9 +122,9 @@ public class Game {
      * @param command 退出命令
      * @return 仅输入 {@code quit} 时为 {@code true}
      */
-    private boolean quit(Command command) {
+    boolean quit(Command command) {
         if (command.hasSecondWord()) {
-            System.out.println("Quit what?");
+            output.println("Quit what?");
             return false;
         }
         return true;

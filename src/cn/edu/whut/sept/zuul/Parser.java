@@ -1,5 +1,7 @@
 package cn.edu.whut.sept.zuul;
 
+import java.io.InputStream;
+import java.io.PrintStream;
 import java.util.Scanner;
 
 /** 按行读取玩家输入，将前两个单词解析为命令词和参数。 */
@@ -7,32 +9,56 @@ public class Parser {
     /** 用于校验命令和显示帮助的命令表。 */
     private final CommandWords commands;
 
-    /** 游戏期间复用同一个读取器，避免丢失已经缓冲的输入。 */
+    /** 每局游戏复用一个读取器，避免丢失已经缓冲的输入。 */
     private final Scanner reader;
 
-    /** 从标准输入读取命令。 */
+    /** 显示输入提示符和命令列表的输出流。 */
+    private final PrintStream output;
+
+    /** 使用默认命令表和标准控制台。 */
     public Parser() {
-        commands = new CommandWords();
-        reader = new Scanner(System.in);
+        this(new CommandWords(), System.in, System.out);
     }
 
     /**
-     * 显示提示符并读取一行。命令词区分大小写，第二个单词之后的内容忽略。
+     * 使用游戏提供的命令表和输入输出流。流的生命周期由调用者管理。
      *
-     * @return 本轮命令，空行和无效输入均返回未知命令
+     * @param commands 游戏使用的命令表
+     * @param input 玩家输入
+     * @param output 提示符和命令列表的输出位置
+     */
+    Parser(CommandWords commands, InputStream input, PrintStream output) {
+        this.commands = commands;
+        reader = new Scanner(input);
+        this.output = output;
+    }
+
+    /**
+     * 显示提示符并读取一行。
+     *
+     * @return 这一行对应的命令
      */
     public Command getCommand() {
-        System.out.print("> ");
-        String inputLine = reader.nextLine();
-        try (Scanner words = new Scanner(inputLine)) {
+        output.print("> ");
+        return parse(reader.nextLine());
+    }
+
+    /**
+     * 解析单行文本。命令词区分大小写，第二个单词之后的内容忽略。
+     *
+     * @param line 一行玩家输入
+     * @return 解析结果，空行和无效输入均返回未知命令
+     */
+    public Command parse(String line) {
+        try (Scanner words = new Scanner(line)) {
             String first = words.hasNext() ? words.next() : null;
             String second = words.hasNext() ? words.next() : null;
             return new Command(commands.isCommand(first) ? first : null, second);
         }
     }
 
-    /** 列出当前可识别的命令，供帮助提示使用。 */
+    /** 显示本局可以使用的命令。 */
     public void showCommands() {
-        commands.showAll();
+        commands.showAll(output);
     }
 }
