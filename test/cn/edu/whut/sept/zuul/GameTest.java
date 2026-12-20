@@ -1,0 +1,99 @@
+package cn.edu.whut.sept.zuul;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.PrintStream;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
+
+/** 从控制台入口检查一局游戏，确保重构前后玩家看到的结果一致。 */
+@Isolated
+class GameTest {
+    private static final String OUTSIDE = "You are outside the main entrance of the university.";
+    private static final String LAB = "You are in a computing lab.";
+    private static final String GOODBYE = "Thank you for playing.  Good bye.";
+
+    @Test
+    void canWalkThroughAllEightExits() {
+        String output = play("go east", "go west", "go west", "go east",
+                "go south", "go east", "go west", "go north", "quit");
+
+        List<String> visits = output.lines()
+                .map(line -> line.startsWith("> ") ? line.substring(2) : line)
+                .filter(line -> line.startsWith("You are "))
+                .toList();
+        assertEquals(List.of(OUTSIDE, "You are in a lecture theater.", OUTSIDE,
+                "You are in the campus pub.", OUTSIDE, LAB,
+                "You are in the computing admin office.", LAB, OUTSIDE), visits);
+    }
+
+    @Test
+    void blockedDirectionLeavesPlayerAtEntrance() {
+        String output = play("go north", "go south", "quit");
+
+        assertTrue(output.contains("There is no door!\n> " + LAB));
+    }
+
+    @Test
+    void goWithoutDirectionAsksForOneAndKeepsPlaying() {
+        String output = play("go", "go south", "quit");
+
+        assertTrue(output.contains("Go where?\n> " + LAB));
+    }
+
+    @Test
+    void blankAndUnknownCommandsDoNotEndGame() {
+        String output = play("   ", "dance", "quit");
+
+        assertEquals(2, output.lines().filter("> I don't know what you mean..."::equals).count());
+        assertTrue(output.endsWith(GOODBYE + "\n"));
+    }
+
+    @Test
+    void helpListsAvailableCommandsInOrder() {
+        String output = play("help", "quit");
+
+        assertTrue(output.contains("Your command words are:\ngo  quit  help  \n"));
+    }
+
+    @Test
+    void quitWithArgumentDoesNotExit() {
+        String output = play("quit now", "go south", "quit");
+
+        assertTrue(output.contains("Quit what?\n> " + LAB));
+        assertTrue(output.endsWith(GOODBYE + "\n"));
+    }
+
+    @Test
+    void quitStopsBeforeReadingNextCommand() {
+        String output = play("quit", "go south");
+
+        assertFalse(output.contains(LAB));
+        assertTrue(output.endsWith(GOODBYE + "\n"));
+    }
+
+    /** 临时替换控制台输入和输出，结束后恢复，避免影响其他测试。 */
+    private String play(String... commands) {
+        InputStream originalInput = System.in;
+        PrintStream originalOutput = System.out;
+        ByteArrayOutputStream transcript = new ByteArrayOutputStream();
+        String input = String.join("\n", commands) + "\n";
+        try (PrintStream output = new PrintStream(transcript, true, UTF_8)) {
+            System.setIn(new ByteArrayInputStream(input.getBytes(UTF_8)));
+            System.setOut(output);
+            Main.main(new String[0]);
+        } finally {
+            System.setIn(originalInput);
+            System.setOut(originalOutput);
+        }
+        return transcript.toString(UTF_8).replace("\r\n", "\n");
+    }
+}
