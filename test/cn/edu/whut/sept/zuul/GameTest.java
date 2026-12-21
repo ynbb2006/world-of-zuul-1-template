@@ -61,7 +61,27 @@ class GameTest {
     void helpListsAvailableCommandsInOrder() {
         String output = play("help", "quit");
 
-        assertTrue(output.contains("Your command words are:\ngo  quit  help  \n"));
+        assertTrue(output.contains("Your command words are:\ngo  quit  help  look  \n"));
+        assertTrue(output.contains("Type 'look' to see the room, its exits and any items."));
+    }
+
+    @Test
+    void lookShowsBothLabItemsWithTheirWeightsAndDescriptions() {
+        String output = play("go south", "look", "quit");
+
+        assertTrue(output.contains("> " + LAB + "\nExits: "));
+        assertTrue(output.contains("Items:\n  USB drive (15 g) - The label reads 'Zuul'.\n"
+                + "  Lab notebook (320 g) - The admin office is east of the lab.\n> " + GOODBYE));
+        assertFalse(output.contains("Campus map"));
+    }
+
+    @Test
+    void lookInEmptyOfficeShowsExitAndNoItems() {
+        String output = play("go south", "go east", "look", "quit");
+
+        assertTrue(output.contains("> You are in the computing admin office.\n"
+                + "Exits: west\nThere are no items here.\n> " + GOODBYE));
+        assertFalse(output.contains("USB drive"));
     }
 
     @Test

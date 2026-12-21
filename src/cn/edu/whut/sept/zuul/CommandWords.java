@@ -23,11 +23,12 @@ public final class CommandWords {
     /** 保留登记顺序，使帮助列表的顺序稳定。 */
     private final Map<String, Handler> handlers = new LinkedHashMap<>();
 
-    /** 登记原版的移动、退出和帮助命令。 */
+    /** 按帮助列表的显示顺序登记可用命令。 */
     public CommandWords() {
         register("go", Game::goRoom);
         register("quit", Game::quit);
         register("help", Game::printHelp);
+        register("look", Game::look);
     }
 
     /**

@@ -28,7 +28,7 @@ class CommandWordsTest {
 
         String output = play(new Room("at the gate"), commands, "help\nmark gate\nquit\n");
 
-        assertTrue(output.contains("go  quit  help  mark  "));
+        assertTrue(output.contains("go  quit  help  look  mark  "));
         assertEquals(List.of("gate"), marks);
         assertFalse(new CommandWords().isCommand("mark"));
     }

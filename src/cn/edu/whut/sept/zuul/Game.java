@@ -90,6 +90,24 @@ public class Game {
         output.println();
         output.println("Your command words are:");
         parser.showCommands();
+        output.println("Type 'look' to see the room, its exits and any items.");
+        return false;
+    }
+
+    /**
+     * 查看当前房间的描述、出口和物品，保持玩家位置不变。
+     *
+     * @param command 查看命令，不接受额外参数
+     * @return 始终为 {@code false}，继续游戏
+     */
+    boolean look(Command command) {
+        if (command.hasSecondWord()) {
+            output.println("Type 'look' without any arguments.");
+            return false;
+        }
+
+        output.println(currentRoom.getLongDescription());
+        output.println(currentRoom.getItemDescription());
         return false;
     }
 
