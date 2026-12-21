@@ -85,6 +85,35 @@ class GameTest {
     }
 
     @Test
+    void repeatedLookKeepsPlayerAtEntrance() {
+        // 按提示符分开每条命令的输出，第一段是开场白。
+        String[] turns = play("look", "look", "go south", "quit").split("> ");
+
+        assertTrue(turns[1].startsWith(OUTSIDE + "\nExits: "));
+        assertTrue(turns[1].contains("Campus map (40 g)"));
+        assertEquals(turns[1], turns[2]);
+        assertTrue(turns[3].startsWith(LAB + "\nExits: "));
+    }
+
+    @Test
+    void returningToLabShowsTheSameItems() {
+        String[] turns = play("go south", "look", "go east", "look",
+                "go west", "look", "quit").split("> ");
+
+        assertTrue(turns[2].contains("USB drive (15 g)"));
+        assertTrue(turns[4].contains("There are no items here."));
+        assertEquals(turns[2], turns[6]);
+    }
+
+    @Test
+    void lookWithArgumentGivesUsageAndDoesNotMove() {
+        String output = play("look east", "go south", "quit");
+
+        assertTrue(output.contains("Type 'look' without any arguments.\n> " + LAB));
+        assertFalse(output.contains("Items:"));
+    }
+
+    @Test
     void quitWithArgumentDoesNotExit() {
         String output = play("quit now", "go south", "quit");
 
