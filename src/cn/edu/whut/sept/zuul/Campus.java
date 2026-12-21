@@ -7,7 +7,7 @@ final class Campus {
     }
 
     /**
-     * 创建并连接校园中的各个房间。
+     * 连接校园中的各个房间，并放置初始物品。
      *
      * @return 玩家出发的校门外，沿出口可到达其余地点
      */
@@ -27,6 +27,13 @@ final class Campus {
         lab.setExit("north", outside);
         lab.setExit("east", office);
         office.setExit("west", lab);
+
+        // 校门口的地图和实验室的笔记给出了通往办公室的两段路线。
+        outside.addItem(new Item("Campus map", "The computing lab is south of the main entrance.", 40));
+        theater.addItem(new Item("Chalk", "A short stick of blue chalk.", 12));
+        pub.addItem(new Item("Coffee mug", "The university crest is printed on the side.", 280));
+        lab.addItem(new Item("USB drive", "The label reads 'Zuul'.", 15));
+        lab.addItem(new Item("Lab notebook", "The admin office is east of the lab.", 320));
 
         return outside;
     }

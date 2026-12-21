@@ -1,15 +1,21 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
-/** 地图中的一个地点，记录位置描述和各方向通往的房间。 */
+/** 地图中的一个地点，记录位置描述、各方向的出口和房间里的物品。 */
 public class Room {
     /** 接在控制台提示语 “You are” 后的位置描述。 */
     private final String description;
 
     /** 每个方向至多对应一个相邻房间。 */
     private final Map<String, Room> exits = new HashMap<>();
+
+    /** 每个房间各存一份列表，允许同名物品按放入顺序出现。 */
+    private final List<Item> items = new ArrayList<>();
 
     /**
      * 创建一个尚未设置出口的房间。
@@ -69,6 +75,35 @@ public class Room {
      */
     public Room getExit(String direction) {
         return exits.get(direction);
+    }
+
+    /**
+     * 将一件物品放入当前房间。
+     *
+     * @param item 要放入的物品
+     * @throws NullPointerException 传入的物品为 {@code null}
+     */
+    public void addItem(Item item) {
+        items.add(Objects.requireNonNull(item, "item"));
+    }
+
+    /**
+     * 按放入顺序列出物品。查看不会取走物品，也不会改变排列顺序。
+     *
+     * @return 每件物品的名称、重量和描述，没有物品时返回空房间提示
+     */
+    public String getItemDescription() {
+        if (items.isEmpty()) {
+            return "There are no items here.";
+        }
+
+        StringBuilder result = new StringBuilder("Items:");
+        for (Item item : items) {
+            result.append("\n  ").append(item.getName())
+                    .append(" (").append(item.getWeightGrams()).append(" g) - ")
+                    .append(item.getDescription());
+        }
+        return result.toString();
     }
 }
 
