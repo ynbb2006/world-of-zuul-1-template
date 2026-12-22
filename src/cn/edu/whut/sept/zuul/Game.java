@@ -2,6 +2,8 @@ package cn.edu.whut.sept.zuul;
 
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 /**
  * 控制一局校园探险，记录玩家的位置并处理输入的命令。
@@ -18,6 +20,9 @@ public class Game {
 
     /** 本局游戏的输出位置。 */
     private final PrintStream output;
+
+    /** 每次成功移动前的位置，最近离开的房间排在栈顶。 */
+    private final Deque<Room> history = new ArrayDeque<>();
 
     /** 玩家所在的房间。 */
     private Room currentRoom;
@@ -91,6 +96,7 @@ public class Game {
         output.println("Your command words are:");
         parser.showCommands();
         output.println("Type 'look' to see the room, its exits and any items.");
+        output.println("Type 'back' to retrace your steps, one room at a time.");
         return false;
     }
 
@@ -123,14 +129,38 @@ public class Game {
             return false;
         }
 
-        // 只有找到出口才更新位置，走错方向不会影响下一次移动。
         Room nextRoom = currentRoom.getExit(command.getSecondWord());
         if (nextRoom == null) {
             output.println("There is no door!");
-        } else {
-            currentRoom = nextRoom;
-            output.println(currentRoom.getLongDescription());
+            return false;
         }
+
+        // 找到出口后再记录出发点，失败的移动不占用返回次数。
+        history.push(currentRoom);
+        currentRoom = nextRoom;
+        output.println(currentRoom.getLongDescription());
+        return false;
+    }
+
+    /**
+     * 返回最近一次成功移动前的房间，不要求原路有反向出口。
+     *
+     * @param command 返回命令，不接受额外参数
+     * @return 始终为 {@code false}，继续游戏
+     */
+    boolean back(Command command) {
+        if (command.hasSecondWord()) {
+            output.println("Type 'back' without any arguments.");
+            return false;
+        }
+        if (history.isEmpty()) {
+            output.println("There is no previous room.");
+            return false;
+        }
+
+        // 返回只弹出旧位置。若再把当前位置压栈，就会在两个房间之间来回切换。
+        currentRoom = history.pop();
+        output.println(currentRoom.getLongDescription());
         return false;
     }
 

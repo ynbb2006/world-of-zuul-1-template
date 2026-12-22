@@ -61,7 +61,8 @@ class GameTest {
     void helpListsAvailableCommandsInOrder() {
         String output = play("help", "quit");
 
-        assertTrue(output.contains("Your command words are:\ngo  quit  help  look  \n"));
+        assertTrue(output.contains("Your command words are:\ngo  quit  help  look  back  \n"));
+        assertTrue(output.contains("Type 'back' to retrace your steps, one room at a time."));
         assertTrue(output.contains("Type 'look' to see the room, its exits and any items."));
     }
 

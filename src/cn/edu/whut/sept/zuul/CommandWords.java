@@ -29,6 +29,7 @@ public final class CommandWords {
         register("quit", Game::quit);
         register("help", Game::printHelp);
         register("look", Game::look);
+        register("back", Game::back);
     }
 
     /**
