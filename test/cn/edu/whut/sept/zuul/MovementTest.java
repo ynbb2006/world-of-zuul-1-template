@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.util.Iterator;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -78,6 +80,69 @@ class MovementTest {
         assertEquals(start.getExit("west").getLongDescription(), turns[3]);
         assertEquals(start.getLongDescription(), turns[4]);
         assertEquals(NO_HISTORY, turns[5]);
+    }
+
+    @Test
+    void teleportAndLookUseOneHistoryEntry() {
+        Room gate = Campus.create(count -> 2);
+        Room lab = gate.getExit("south");
+        Room pub = gate.getExit("west");
+        String[] turns = play(gate, "go south", "go west", "look", "back", "look", "back", "back");
+
+        assertTrue(turns[2].startsWith("You enter the teleport room."));
+        assertTrue(turns[2].endsWith(pub.getLongDescription()));
+        assertTrue(turns[3].contains("Coffee mug (280 g)"));
+        assertEquals(lab.getLongDescription(), turns[4]);
+        assertTrue(turns[5].contains("USB drive (15 g)"));
+        assertEquals(gate.getLongDescription(), turns[6]);
+        assertEquals(NO_HISTORY, turns[7]);
+    }
+
+    @Test
+    void landingAtTheGateDoesNotClearHistory() {
+        Room gate = Campus.create(count -> 0);
+        String[] turns = play(gate, "go south", "go west", "go down", "back", "back");
+
+        assertTrue(turns[2].endsWith(gate.getLongDescription()));
+        assertEquals("There is no door!", turns[3]);
+        assertEquals(gate.getExit("south").getLongDescription(), turns[4]);
+        assertEquals(gate.getLongDescription(), turns[5]);
+    }
+
+    @Test
+    void walkingAfterTeleportPreservesTheLandingRoom() {
+        Room gate = Campus.create(count -> 1);
+        String[] turns = play(gate, "go south", "go west", "go west", "back", "back", "back");
+
+        assertEquals(gate.getLongDescription(), turns[3]);
+        assertEquals(gate.getExit("east").getLongDescription(), turns[4]);
+        assertEquals(gate.getExit("south").getLongDescription(), turns[5]);
+        assertEquals(gate.getLongDescription(), turns[6]);
+    }
+
+    @Test
+    void returningToLabDoesNotTriggerAnotherTeleport() {
+        Iterator<Integer> choices = List.of(3, 2).iterator();
+        Room gate = Campus.create(count -> choices.next());
+        Room lab = gate.getExit("south");
+        String[] turns = play(gate, "go south", "go west", "back", "go west", "back", "back");
+
+        assertTrue(turns[2].endsWith(lab.getExit("east").getLongDescription()));
+        assertEquals(lab.getLongDescription(), turns[3]);
+        assertTrue(turns[4].endsWith(gate.getExit("west").getLongDescription()));
+        assertEquals(lab.getLongDescription(), turns[5]);
+        assertEquals(gate.getLongDescription(), turns[6]);
+    }
+
+    @Test
+    void ordinaryMovesNeverSelectADestination() {
+        Room gate = Campus.create(count -> {
+            throw new AssertionError("A normal move triggered a teleport.");
+        });
+        String[] turns = play(gate, "go south", "look", "go east", "back", "back");
+
+        assertEquals(gate.getExit("south").getLongDescription(), turns[4]);
+        assertEquals(gate.getLongDescription(), turns[5]);
     }
 
     /**
