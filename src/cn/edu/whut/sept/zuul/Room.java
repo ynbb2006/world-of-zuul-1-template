@@ -78,6 +78,15 @@ public class Room {
     }
 
     /**
+     * 确定玩家走进这个房间后的停留位置。普通房间不会再改变玩家的位置。
+     *
+     * @return 玩家实际抵达的房间
+     */
+    Room enter() {
+        return this;
+    }
+
+    /**
      * 将一件物品放入当前房间。
      *
      * @param item 要放入的物品

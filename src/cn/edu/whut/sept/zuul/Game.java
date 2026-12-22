@@ -97,6 +97,7 @@ public class Game {
         parser.showCommands();
         output.println("Type 'look' to see the room, its exits and any items.");
         output.println("Type 'back' to retrace your steps, one room at a time.");
+        output.println("Go west from the computing lab to try the teleport room.");
         return false;
     }
 
@@ -129,15 +130,19 @@ public class Game {
             return false;
         }
 
-        Room nextRoom = currentRoom.getExit(command.getSecondWord());
-        if (nextRoom == null) {
+        Room entrance = currentRoom.getExit(command.getSecondWord());
+        if (entrance == null) {
             output.println("There is no door!");
             return false;
         }
 
-        // 找到出口后再记录出发点，失败的移动不占用返回次数。
+        // 进入传送房和抵达落点算一次移动，只保存进门前的位置。
+        Room destination = entrance.enter();
         history.push(currentRoom);
-        currentRoom = nextRoom;
+        currentRoom = destination;
+        if (destination != entrance) {
+            output.println("You enter the teleport room. A flash of light carries you away!");
+        }
         output.println(currentRoom.getLongDescription());
         return false;
     }

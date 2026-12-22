@@ -22,7 +22,7 @@ class GameTest {
     private static final String GOODBYE = "Thank you for playing.  Good bye.";
 
     @Test
-    void canWalkThroughAllEightExits() {
+    void canWalkThroughAllEightOriginalExits() {
         String output = play("go east", "go west", "go west", "go east",
                 "go south", "go east", "go west", "go north", "quit");
 
@@ -63,6 +63,7 @@ class GameTest {
 
         assertTrue(output.contains("Your command words are:\ngo  quit  help  look  back  \n"));
         assertTrue(output.contains("Type 'back' to retrace your steps, one room at a time."));
+        assertTrue(output.contains("Go west from the computing lab to try the teleport room."));
         assertTrue(output.contains("Type 'look' to see the room, its exits and any items."));
     }
 
