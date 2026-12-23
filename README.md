@@ -1,3 +1,65 @@
+# World of Zuul · 校园探险
+
+从校门外向南走进计算机实验室。往东是办公室，往西会触发随机传送。想知道落在了哪里，可以输入 `look` 查看房间，也可以用 `back` 沿原路返回。
+
+[Java 源码](src/cn/edu/whut/sept/zuul) · [单元测试](test/cn/edu/whut/sept/zuul)
+
+## 启动游戏
+
+准备 JDK 17 或更高版本，在仓库根目录执行下面两条命令。运行游戏只需要 JDK。
+
+```shell
+javac -encoding UTF-8 -d out/play -sourcepath src src/cn/edu/whut/sept/zuul/Main.java
+java -cp out/play cn.edu.whut.sept.zuul.Main
+```
+
+看到 `Welcome to the World of Zuul!` 和提示符 `>` 后，每行输入一条命令。命令和方向都用小写英文。
+
+| 命令 | 作用 |
+| --- | --- |
+| `go south` | 沿出口移动。方向可以是 `east`、`south`、`west` 或 `north`，可走的方向见 `Exits` |
+| `look` | 查看当前房间、出口及物品的名称、重量和描述 |
+| `back` | 退回上一个房间。连续输入可以逐步原路返回 |
+| `help` | 查看可用命令和传送房入口提示 |
+| `quit` | 结束游戏 |
+
+## 试走一条路线
+
+从新游戏开始，依次输入以下命令。
+
+```text
+go south
+look
+go west
+look
+back
+back
+quit
+```
+
+第一次 `look` 能看到实验室里的 U 盘和实验笔记。向西走后，第二次 `look` 显示随机到达的地点。无论落在校门外、阶梯教室、酒吧还是办公室，两次 `back` 都会依次回到实验室、校门外。
+
+## 运行测试
+
+安装 Maven 后，在仓库根目录运行以下命令。首次运行需要下载 [pom.xml](pom.xml) 中配置的依赖和插件。
+
+```shell
+mvn clean test
+```
+
+测试使用 JUnit 5，当前共 50 项。详细结果保存在 `out/maven/surefire-reports/`。如需运行 Maven 编译的版本，执行 `java -cp out/maven/classes cn.edu.whut.sept.zuul.Main`。
+
+## 开发记录
+
+[第一天 · 原版结构与地图](第一天.md) · [第二天 · 命令分派与测试](第二天.md) · [第三天 · 房间物品与查看](第三天.md) · [第四天 · 返回与传送](第四天.md)
+
+[任务清单](https://github.com/ynbb2006/world-of-zuul-1-template/issues?q=is%3Aissue) · [项目看板](https://github.com/users/ynbb2006/projects/1)
+
+---
+
+<details>
+<summary>展开查看课程原始任务说明</summary>
+
 # 软件工程实训任务一：代码规范与标注
 
 ## 任务目的
@@ -61,3 +123,5 @@
 1. 以UML图表示的样例工程软件结构；
 2. 在所有源代码文件中完成源代码标注和扩充，并通过git提交到代码库；；
 3. 每位同学在项目根目录下创建一个名称为REPORT.md的文件（与README.md文件同级），以markdown语法格式编写本实训任务的报告，主要包含样例工程的代码结构分析（可以用UML类图及文字进行说明），以及自己改进的功能实现说明；
+
+</details>
