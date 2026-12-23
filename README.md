@@ -2,7 +2,7 @@
 
 从校门外向南走进计算机实验室。往东是办公室，往西会触发随机传送。想知道落在了哪里，可以输入 `look` 查看房间，也可以用 `back` 沿原路返回。
 
-[第五天验收记录](第五天.md) · [Java 源码](src/cn/edu/whut/sept/zuul) · [单元测试](test/cn/edu/whut/sept/zuul)
+[实践报告](REPORT.md) · [第五天验收记录](第五天.md) · [Java 源码](src/cn/edu/whut/sept/zuul) · [单元测试](test/cn/edu/whut/sept/zuul)
 
 ## 启动游戏
 
