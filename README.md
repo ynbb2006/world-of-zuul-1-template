@@ -2,7 +2,7 @@
 
 从校门外向南走进计算机实验室。往东是办公室，往西会触发随机传送。想知道落在了哪里，可以输入 `look` 查看房间，也可以用 `back` 沿原路返回。
 
-[Java 源码](src/cn/edu/whut/sept/zuul) · [单元测试](test/cn/edu/whut/sept/zuul)
+[第五天验收记录](第五天.md) · [Java 源码](src/cn/edu/whut/sept/zuul) · [单元测试](test/cn/edu/whut/sept/zuul)
 
 ## 启动游戏
 
@@ -51,7 +51,7 @@ mvn clean test
 
 ## 开发记录
 
-[第一天 · 原版结构与地图](第一天.md) · [第二天 · 命令分派与测试](第二天.md) · [第三天 · 房间物品与查看](第三天.md) · [第四天 · 返回与传送](第四天.md)
+[第一天 · 原版结构与地图](第一天.md) · [第二天 · 命令分派与测试](第二天.md) · [第三天 · 房间物品与查看](第三天.md) · [第四天 · 返回与传送](第四天.md) · [第五天 · 版本对照与验收](第五天.md)
 
 [任务清单](https://github.com/ynbb2006/world-of-zuul-1-template/issues?q=is%3Aissue) · [项目看板](https://github.com/users/ynbb2006/projects/1)
 
