@@ -47,13 +47,14 @@ public class Game {
         parser = new Parser(commands, input, output);
     }
 
-    /** 显示起点，逐条处理玩家输入，直到收到有效的退出命令。 */
+    /** 显示起点，收到退出命令或读到输入末尾时结束游戏。 */
     public void play() {
         printWelcome();
-        boolean finished = false;
-        while (!finished) {
+        while (true) {
             Command command = parser.getCommand();
-            finished = processCommand(command);
+            if (command == null || processCommand(command)) {
+                break;
+            }
         }
         output.println("Thank you for playing.  Good bye.");
     }
@@ -84,19 +85,23 @@ public class Game {
     }
 
     /**
-     * 执行 {@code help}，显示当前登记的命令。
+     * 执行 {@code help}，列出所有命令或显示指定命令的用法。
      *
-     * @param command 帮助命令，忽略附带的参数
+     * @param command 帮助命令，第二个单词指定要查询的命令
      * @return 始终为 {@code false}，继续游戏
      */
     boolean printHelp(Command command) {
+        if (command.hasSecondWord()) {
+            output.println(commands.usageFor(command.getSecondWord()));
+            return false;
+        }
+
         output.println("You are lost. You are alone. You wander");
         output.println("around at the university.");
         output.println();
         output.println("Your command words are:");
         parser.showCommands();
-        output.println("Type 'look' to see the room, its exits and any items.");
-        output.println("Type 'back' to retrace your steps, one room at a time.");
+        commands.showUsages(output);
         output.println("Go west from the computing lab to try the teleport room.");
         return false;
     }

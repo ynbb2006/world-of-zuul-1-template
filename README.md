@@ -2,7 +2,7 @@
 
 从校门外向南走进计算机实验室。往东是办公室，往西会触发随机传送。想知道落在了哪里，可以输入 `look` 查看房间，也可以用 `back` 沿原路返回。
 
-[实践报告](REPORT.md) · [第五天验收记录](第五天.md) · [Java 源码](src/cn/edu/whut/sept/zuul) · [单元测试](test/cn/edu/whut/sept/zuul)
+[前五天实践报告](REPORT.md) · [第五天验收记录](第五天.md) · [Java 源码](src/cn/edu/whut/sept/zuul) · [单元测试](test/cn/edu/whut/sept/zuul)
 
 ## 启动游戏
 
@@ -20,8 +20,11 @@ java -cp out/play cn.edu.whut.sept.zuul.Main
 | `go south` | 沿出口移动。方向可以是 `east`、`south`、`west` 或 `north`，可走的方向见 `Exits` |
 | `look` | 查看当前房间、出口及物品的名称、重量和描述 |
 | `back` | 退回上一个房间。连续输入可以逐步原路返回 |
-| `help` | 查看可用命令和传送房入口提示 |
+| `help` | 按登记顺序列出命令、用法和传送房入口提示 |
+| `help back` | 只查看 `back` 的用法。也可查询 `go`、`look`、`quit` 和 `help` |
 | `quit` | 结束游戏 |
+
+查询帮助不会移动玩家或消耗返回记录。输入 `help dance` 这类未知命令时，游戏会提示用 `help` 查看可选命令。输入 `help quit` 只会显示退出方法。
 
 ## 试走一条路线
 
@@ -39,6 +42,16 @@ quit
 
 第一次 `look` 能看到实验室里的 U 盘和实验笔记。向西走后，第二次 `look` 显示随机到达的地点。无论落在校门外、阶梯教室、酒吧还是办公室，两次 `back` 都会依次回到实验室、校门外。
 
+## 从文件或管道读入命令
+
+把命令逐行写入 `route.txt` 后，可在命令提示符（CMD）中运行下面的命令。
+
+```shell
+java -cp out/play cn.edu.whut.sept.zuul.Main < route.txt
+```
+
+文件可以不写 `quit`。读完最后一行时，游戏会输出一次告别语并正常结束。空行仍会提示无法识别命令，最后一行没有换行符也会执行。如果先读到 `quit`，后面的命令不会执行。
+
 ## 运行测试
 
 安装 Maven 后，在仓库根目录运行以下命令。首次运行需要下载 [pom.xml](pom.xml) 中配置的依赖和插件。
@@ -47,11 +60,18 @@ quit
 mvn clean test
 ```
 
-测试使用 JUnit 5，当前共 50 项。详细结果保存在 `out/maven/surefire-reports/`。如需运行 Maven 编译的版本，执行 `java -cp out/maven/classes cn.edu.whut.sept.zuul.Main`。
+测试使用 JUnit 5，执行数量和通过情况见控制台的 `Tests run` 汇总。详细结果保存在 `out/maven/surefire-reports/`。如需运行 Maven 编译的版本，执行 `java -cp out/maven/classes cn.edu.whut.sept.zuul.Main`。
 
 ## 开发记录
 
 [第一天 · 原版结构与地图](第一天.md) · [第二天 · 命令分派与测试](第二天.md) · [第三天 · 房间物品与查看](第三天.md) · [第四天 · 返回与传送](第四天.md) · [第五天 · 版本对照与验收](第五天.md)
+
+### 后续维护
+
+- [按命令查询用法](https://github.com/ynbb2006/world-of-zuul-1-template/pull/10)（[任务 #8](https://github.com/ynbb2006/world-of-zuul-1-template/issues/8)）。在实验室输入 `help back` 之后，仍可用 `back` 回到校门外。
+- [处理输入流结束](https://github.com/ynbb2006/world-of-zuul-1-template/pull/11)（[任务 #9](https://github.com/ynbb2006/world-of-zuul-1-template/issues/9)）。把只有一行 `go south` 的文件作为输入，玩家到达实验室后，游戏会正常结束。
+
+两项改动在 `develop` 合并后，8 个测试类的 64 项测试全部通过。用第五天的 13 条命令再次走完原路线，输出与提交 [c81ffe0](https://github.com/ynbb2006/world-of-zuul-1-template/commit/c81ffe0) 一致。
 
 [任务清单](https://github.com/ynbb2006/world-of-zuul-1-template/issues?q=is%3Aissue) · [项目看板](https://github.com/users/ynbb2006/projects/1)
 

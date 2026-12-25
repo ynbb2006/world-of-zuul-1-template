@@ -21,7 +21,7 @@ class CommandWordsTest {
     void registeringOneCommandUpdatesHelpAndDispatch() {
         CommandWords commands = new CommandWords();
         List<String> marks = new ArrayList<>();
-        commands.register("mark", (game, command) -> {
+        commands.register("mark", "Mark a place.", (game, command) -> {
             marks.add(command.getSecondWord());
             return false;
         });
@@ -37,17 +37,41 @@ class CommandWordsTest {
     void duplicateRegistrationKeepsOriginalHandler() {
         CommandWords commands = new CommandWords();
         CommandWords.Handler original = commands.find("go");
+        String originalUsage = commands.usageFor("go");
 
-        assertThrows(IllegalArgumentException.class, () -> commands.register("go", Game::quit));
+        assertThrows(IllegalArgumentException.class, () -> commands.register("go", "End the game.", Game::quit));
         assertSame(original, commands.find("go"));
+        assertEquals(originalUsage, commands.usageFor("go"));
+    }
+
+    @Test
+    void registeredUsageAppearsInBothKindsOfHelp() {
+        CommandWords commands = new CommandWords();
+        List<String> marks = new ArrayList<>();
+        commands.register("mark", "Mark a place.", (game, command) -> marks.add("called"));
+
+        String output = play(new Room("at the gate"), commands, "help\nhelp mark\nquit\n");
+
+        assertTrue(output.contains("\nMark a place.\n"));
+        assertTrue(output.contains("\n> Mark a place.\n> Thank you for playing."));
+        assertTrue(marks.isEmpty());
+    }
+
+    @Test
+    void missingUsageLeavesTheCommandUnregistered() {
+        CommandWords commands = new CommandWords();
+
+        assertThrows(IllegalArgumentException.class, () -> commands.register("mark", "  ", Game::quit));
+        assertThrows(IllegalArgumentException.class, () -> commands.register("mark", null, Game::quit));
+        assertFalse(commands.isCommand("mark"));
     }
 
     @Test
     void invalidCommandWordsAreRejected() {
         CommandWords commands = new CommandWords();
 
-        assertThrows(IllegalArgumentException.class, () -> commands.register("", Game::quit));
-        assertThrows(IllegalArgumentException.class, () -> commands.register("go home", Game::quit));
+        assertThrows(IllegalArgumentException.class, () -> commands.register("", "Stop.", Game::quit));
+        assertThrows(IllegalArgumentException.class, () -> commands.register("go home", "Stop.", Game::quit));
     }
 
     @Test
