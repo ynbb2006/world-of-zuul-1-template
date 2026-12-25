@@ -47,13 +47,14 @@ public class Game {
         parser = new Parser(commands, input, output);
     }
 
-    /** 显示起点，逐条处理玩家输入，直到收到有效的退出命令。 */
+    /** 显示起点，收到退出命令或读到输入末尾时结束游戏。 */
     public void play() {
         printWelcome();
-        boolean finished = false;
-        while (!finished) {
+        while (true) {
             Command command = parser.getCommand();
-            finished = processCommand(command);
+            if (command == null || processCommand(command)) {
+                break;
+            }
         }
         output.println("Thank you for playing.  Good bye.");
     }

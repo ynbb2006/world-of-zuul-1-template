@@ -36,11 +36,12 @@ public class Parser {
     /**
      * 显示提示符并读取一行。
      *
-     * @return 这一行对应的命令
+     * @return 有输入时返回解析结果，只有输入流结束时才返回 {@code null}
      */
     public Command getCommand() {
         output.print("> ");
-        return parse(reader.nextLine());
+        // 空行也是一次输入，仍须交给 parse 处理。
+        return reader.hasNextLine() ? parse(reader.nextLine()) : null;
     }
 
     /**
