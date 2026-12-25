@@ -66,6 +66,13 @@ mvn clean test
 
 [第一天 · 原版结构与地图](第一天.md) · [第二天 · 命令分派与测试](第二天.md) · [第三天 · 房间物品与查看](第三天.md) · [第四天 · 返回与传送](第四天.md) · [第五天 · 版本对照与验收](第五天.md)
 
+### 后续维护
+
+- [按命令查询用法](https://github.com/ynbb2006/world-of-zuul-1-template/pull/10)（[任务 #8](https://github.com/ynbb2006/world-of-zuul-1-template/issues/8)）。在实验室输入 `help back` 之后，仍可用 `back` 回到校门外。
+- [处理输入流结束](https://github.com/ynbb2006/world-of-zuul-1-template/pull/11)（[任务 #9](https://github.com/ynbb2006/world-of-zuul-1-template/issues/9)）。把只有一行 `go south` 的文件作为输入，玩家到达实验室后，游戏会正常结束。
+
+两项改动在 `develop` 合并后，8 个测试类的 64 项测试全部通过。用第五天的 13 条命令再次走完原路线，输出与提交 [c81ffe0](https://github.com/ynbb2006/world-of-zuul-1-template/commit/c81ffe0) 一致。
+
 [任务清单](https://github.com/ynbb2006/world-of-zuul-1-template/issues?q=is%3Aissue) · [项目看板](https://github.com/users/ynbb2006/projects/1)
 
 ---
