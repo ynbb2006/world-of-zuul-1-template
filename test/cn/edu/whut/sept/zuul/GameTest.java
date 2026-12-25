@@ -13,6 +13,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /** 从控制台入口检查一局游戏，确保重构前后玩家看到的结果一致。 */
 @Isolated
@@ -65,6 +67,31 @@ class GameTest {
         assertTrue(output.contains("Type 'back' to retrace your steps, one room at a time."));
         assertTrue(output.contains("Go west from the computing lab to try the teleport room."));
         assertTrue(output.contains("Type 'look' to see the room, its exits and any items."));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "go, go <direction>, move through an exit",
+        "quit, quit, end the game",
+        "help, help <command>, show how to use one command",
+        "look, look, see the room",
+        "back, back, retrace your steps"
+    })
+    void helpForOneCommandOnlyPrintsItsUsage(String word, String syntax, String purpose) {
+        String output = play("help " + word, "quit");
+
+        assertTrue(output.contains("> Type '" + syntax + "' to " + purpose));
+        assertFalse(output.contains("Your command words are:"));
+        assertTrue(output.endsWith(GOODBYE + "\n"));
+    }
+
+    @Test
+    void askingForHelpDoesNotMoveOrConsumeHistory() {
+        String output = play("go south", "help back", "help dance", "look", "back", "back", "quit");
+
+        assertTrue(output.contains("No help for 'dance'. Type 'help' to list commands.\n> " + LAB));
+        assertTrue(output.contains("\n> " + OUTSIDE + "\nExits:"));
+        assertTrue(output.contains("There is no previous room.\n> " + GOODBYE));
     }
 
     @Test
