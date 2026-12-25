@@ -2,7 +2,7 @@
 
 从校门外向南走进计算机实验室。往东是办公室，往西会触发随机传送。想知道落在了哪里，可以输入 `look` 查看房间，也可以用 `back` 沿原路返回。
 
-[实践报告](REPORT.md) · [第五天验收记录](第五天.md) · [Java 源码](src/cn/edu/whut/sept/zuul) · [单元测试](test/cn/edu/whut/sept/zuul)
+[前五天实践报告](REPORT.md) · [第五天验收记录](第五天.md) · [Java 源码](src/cn/edu/whut/sept/zuul) · [单元测试](test/cn/edu/whut/sept/zuul)
 
 ## 启动游戏
 
@@ -20,8 +20,11 @@ java -cp out/play cn.edu.whut.sept.zuul.Main
 | `go south` | 沿出口移动。方向可以是 `east`、`south`、`west` 或 `north`，可走的方向见 `Exits` |
 | `look` | 查看当前房间、出口及物品的名称、重量和描述 |
 | `back` | 退回上一个房间。连续输入可以逐步原路返回 |
-| `help` | 查看可用命令和传送房入口提示 |
+| `help` | 按登记顺序列出命令、用法和传送房入口提示 |
+| `help back` | 只查看 `back` 的用法。也可查询 `go`、`look`、`quit` 和 `help` |
 | `quit` | 结束游戏 |
+
+查询帮助不会移动玩家或消耗返回记录。输入 `help dance` 这类未知命令时，游戏会提示用 `help` 查看可选命令。输入 `help quit` 只会显示退出方法。
 
 ## 试走一条路线
 
@@ -47,7 +50,7 @@ quit
 mvn clean test
 ```
 
-测试使用 JUnit 5，当前共 50 项。详细结果保存在 `out/maven/surefire-reports/`。如需运行 Maven 编译的版本，执行 `java -cp out/maven/classes cn.edu.whut.sept.zuul.Main`。
+测试使用 JUnit 5，执行数量和通过情况见控制台的 `Tests run` 汇总。详细结果保存在 `out/maven/surefire-reports/`。如需运行 Maven 编译的版本，执行 `java -cp out/maven/classes cn.edu.whut.sept.zuul.Main`。
 
 ## 开发记录
 
